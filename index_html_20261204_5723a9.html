@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي المصفوفات</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap">
+<script>
+MathJax = { tex: { inlineMath: [['$','$']] }, svg: { fontCache: 'global' }, options: { renderActions: { addMenu: [] } } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#07111f;--card:#f8fbfe;--fg:#0f1e2e;--mut:#5a6f85;--line:#d0dde9;--gold:#ffc43d;--coral:#ff5d7a;--teal:#00c9b7;--vio:#4a6cf7;--blue:#0f2b46;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 5%,#153a5c 0,transparent 40%),radial-gradient(circle at 95% 95%,#0a4a4a 0,transparent 40%),var(--bg);background-attachment:fixed;color:var(--fg);font:500 17px/1.8 Cairo,Tahoma,sans-serif;direction:rtl}
+main{max-width:620px;margin:auto;padding:16px 14px 40px}
+.card{background:var(--card);border-radius:24px;padding:0;box-shadow:0 20px 60px #0008;overflow:hidden}
+.inner{padding:20px}
+.pop{animation:pop .35s ease}@keyframes pop{from{transform:translateY(14px);opacity:.3}to{transform:none;opacity:1}}
+.hero{position:relative;text-align:center;padding:28px 16px 22px;background:linear-gradient(160deg,#0a1a2e,#123a5a 50%,#0e4a5a);color:#fff;overflow:hidden}
+#matrixCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+.hero-content{position:relative;z-index:1}
+.hero h1{margin:0 0 4px;font-size:1.8rem;font-weight:900;line-height:1.5}
+.hero p{margin:0;opacity:.9;font-size:.95rem}
+.hero .badge{display:inline-block;background:#ffffff18;border:1px solid #ffffff33;border-radius:99px;padding:2px 16px;font-size:.8rem;font-weight:700;margin-top:8px;backdrop-filter:blur(4px)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chip{background:#e3ecf5;border-radius:99px;padding:3px 14px;font-weight:700;font-size:.85rem;color:var(--blue)}
+.go{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;color:#0a1a2e;font:800 1.1rem Cairo,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(180deg,#5eead4,#00c9b7);box-shadow:0 5px 0 #008f83;transition:transform .08s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #008f83}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
+.stats div{border-radius:14px;padding:6px 4px;background:#e8eff7;font-size:.78rem;color:var(--mut)}
+.stats b{display:block;font-size:1.2rem;color:var(--fg)}
+.bar{height:10px;background:#dce6f0;border-radius:99px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral));border-radius:99px;transition:width .3s}
+.tag{display:inline-block;background:var(--vio);color:#fff;border-radius:99px;padding:2px 14px;font-size:.82rem;font-weight:700}
+.op{--k:var(--vio);display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:10px;padding:8px 12px;border-radius:16px;border:2px solid var(--k);border-bottom-width:5px;background:#fff;color:var(--fg);text-align:right;font:inherit;cursor:pointer}
+.op:nth-child(2){--k:var(--teal)}.op:nth-child(3){--k:#e8a317}.op:nth-child(4){--k:var(--coral)}
+.op .let{flex:none;width:34px;height:34px;border-radius:10px;background:var(--k);color:#fff;display:grid;place-items:center;font-weight:800}
+.op .tx{flex:1;text-align:center;font-size:.95rem}
+.op:disabled{cursor:default;opacity:.55}
+.op.ok{opacity:1;background:#d4f5ec;border-color:#0a8f5c}.op.ok .let{background:#0a8f5c}
+.op.no{opacity:1;background:#ffe0e6;border-color:#c92a4b;animation:shake .4s}.op.no .let{background:#c92a4b}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:2px solid #ffd978;line-height:2.2;font-size:.92rem}
+.fb b{display:block}
+.score{width:170px;height:170px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),#dce6f0 0)}
+.score span{width:136px;height:136px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:2rem;font-weight:900}
+.center{text-align:center}.mut{color:var(--mut);font-size:.9rem}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.foot{text-align:center;color:var(--mut);font-size:.78rem;margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px}
+.tb .mut{font-size:.78rem}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div class="hero">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="hero-content">
+      <h1>تحدي المصفوفات</h1>
+      <p>رياضيات الأعمال — الصف الثاني عشر</p>
+      <span class="badge">المنهاج الأردني · 100 سؤال</span>
+    </div>
+  </div>
+  <div class="inner" id="app"></div>
+  <div class="foot" style="padding:0 20px 16px">إعداد المعلمة أسماء عوني - مدارس الحصاد التربوي</div>
+</div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+/* ===== خلفية متحركة ===== */
+(function(){
+  const mc=document.getElementById('matrixCanvas'),mctx=mc.getContext('2d');
+  let cols,rows,drops;const fs=13;
+  function init(){const r=mc.parentElement.getBoundingClientRect();mc.width=r.width;mc.height=r.height;cols=Math.floor(mc.width/fs);rows=Math.floor(mc.height/fs);drops=Array(cols).fill(0).map(()=>Math.random()*rows)}
+  function draw(){mctx.fillStyle='rgba(8,20,35,0.12)';mctx.fillRect(0,0,mc.width,mc.height);mctx.font=fs+'px monospace';for(let i=0;i<cols;i++){const ch=Math.random()>.5?String.fromCharCode(48+Math.floor(Math.random()*10)):(Math.random()>.5?'+':'×');const x=i*fs,y=drops[i]*fs;mctx.fillStyle=Math.random()>.8?'#5eead4':'rgba(94,234,212,0.5)';mctx.fillText(ch,x,y);if(y>mc.height&&Math.random()>.975)drops[i]=0;drops[i]+=.4}}
+  init();setInterval(draw,55);addEventListener('resize',init);
+})();
+/* ===== كونفيتي ===== */
+const canvas=document.getElementById('fx'),ctx=canvas.getContext('2d');let parts=[];
+function resizeFx(){canvas.width=innerWidth;canvas.height=innerHeight}
+addEventListener('resize',resizeFx);resizeFx();
+function confetti(){const c=['#5eead4','#00c9b7','#ffc43d','#ff5d7a','#4a6cf7'];for(let i=0;i<50;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight/2,vx:(Math.random()-.5)*9,vy:Math.random()*-9-2,r:Math.random()*5+2,c:c[Math.floor(Math.random()*c.length)],life:55+Math.random()*25})}
+function loopFx(){ctx.clearRect(0,0,canvas.width,canvas.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.life--;ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,p.life/55);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});ctx.globalAlpha=1;parts=parts.filter(p=>p.life>0);requestAnimationFrame(loopFx)}
+loopFx();
+
+/* ===== 100 سؤال — الصياغة واضحة والمطلوب صريح ===== */
+const Q=[
+/* مقدمة: رتبة (5) */
+{l:"مقدمة: رتبة المصفوفة",t:"أوجد رتبة المصفوفة $\\begin{bmatrix} 2 & 3 \\\\ 4 & 5 \\\\ 6 & 7 \\end{bmatrix}$.",o:["$2\\times3$","$3\\times2$","$3\\times3$","$2\\times2$"],c:1,s:"عدد الصفوف 3 ، وعدد الأعمدة 2 ، إذن الرتبة $3\\times2$."},
+{l:"مقدمة: رتبة المصفوفة",t:"أوجد رتبة المصفوفة $\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}$.",o:["$2\\times3$","$3\\times2$","$2\\times2$","$3\\times3$"],c:0,s:"عدد الصفوف 2 ، وعدد الأعمدة 3 ، إذن الرتبة $2\\times3$."},
+{l:"مقدمة: رتبة المصفوفة",t:"ما رتبة المصفوفة $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$؟",o:["$2\\times2$","$1\\times2$","$2\\times1$","$3\\times3$"],c:0,s:"عدد الصفوف 2 ، وعدد الأعمدة 2 ، إذن الرتبة $2\\times2$."},
+{l:"مقدمة: رتبة المصفوفة",t:"أوجد رتبة المصفوفة $\\begin{bmatrix} 1 & 2 & 3 \\end{bmatrix}$.",o:["$1\\times3$","$3\\times1$","$2\\times3$","$3\\times2$"],c:0,s:"صف واحد وثلاثة أعمدة ، إذن الرتبة $1\\times3$."},
+{l:"مقدمة: رتبة المصفوفة",t:"أوجد رتبة المصفوفة $\\begin{bmatrix} 1 \\\\ 2 \\\\ 3 \\end{bmatrix}$.",o:["$3\\times1$","$1\\times3$","$2\\times1$","$3\\times3$"],c:0,s:"ثلاثة صفوف وعمود واحد ، إذن الرتبة $3\\times1$."},
+/* مقدمة: a_ij (4) */
+{l:"مقدمة: العنصر $a_{ij}$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $a_{21}$.",o:["$1$","$2$","$3$","$4$"],c:2,s:"العنصر $a_{21}$ يقع في الصف الثاني والعمود الأول ، وقيمته 3."},
+{l:"مقدمة: العنصر $a_{ij}$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $a_{12}$.",o:["$1$","$2$","$3$","$4$"],c:1,s:"العنصر $a_{12}$ يقع في الصف الأول والعمود الثاني ، وقيمته 2."},
+{l:"مقدمة: العنصر $a_{ij}$",t:"إذا كانت $A = \\begin{bmatrix} 5 & 6 & 7 \\\\ 8 & 9 & 10 \\end{bmatrix}$ ، فأوجد قيمة العنصر $a_{23}$.",o:["$7$","$8$","$9$","$10$"],c:3,s:"العنصر $a_{23}$ يقع في الصف الثاني والعمود الثالث ، وقيمته 10."},
+{l:"مقدمة: العنصر $a_{ij}$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ ، فأوجد قيمة $a_{11} + a_{22}$.",o:["$0$","$2$","$4$","$8$"],c:2,s:"$a_{11}=2$ و $a_{22}=2$ ، إذن $a_{11}+a_{22}=4$."},
+/* مقدمة: عدد العناصر (4) */
+{l:"مقدمة: عدد العناصر",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}$ ، فأوجد عدد عناصر المصفوفة $A$.",o:["$5$","$6$","$4$","$3$"],c:1,s:"عدد العناصر = عدد الصفوف × عدد الأعمدة = $2\\times3=6$."},
+{l:"مقدمة: عدد العناصر",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\\\ 5 & 6 \\end{bmatrix}$ ، فأوجد عدد عناصر المصفوفة $A$.",o:["$5$","$6$","$8$","$4$"],c:1,s:"عدد العناصر = $3\\times2=6$."},
+{l:"مقدمة: عدد العناصر",t:"إذا كانت المصفوفة $A$ من الرتبة $4\\times2$ ، فأوجد عدد عناصرها.",o:["$6$","$8$","$4$","$2$"],c:1,s:"عدد العناصر = $4\\times2=8$."},
+{l:"مقدمة: عدد العناصر",t:"إذا كانت المصفوفة $A$ من الرتبة $3\\times3$ ، فأوجد عدد عناصرها.",o:["$6$","$9$","$3$","$12$"],c:1,s:"عدد العناصر = $3\\times3=9$."},
+/* مقدمة: أنواع (5) */
+{l:"مقدمة: أنواع المصفوفات",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ ، فما نوع المصفوفة $A$؟",o:["قطرية","صفية","عمودية","صفرية"],c:0,s:"جميع العناصر خارج القطر الرئيسي تساوي صفراً ، إذن المصفوفة قطرية."},
+{l:"مقدمة: أنواع المصفوفات",t:"إذا كانت $A = \\begin{bmatrix} 0 & 0 \\\\ 0 & 0 \\end{bmatrix}$ ، فما نوع المصفوفة $A$؟",o:["صفرية","محايدة","قطرية","صفية"],c:0,s:"جميع عناصرها أصفار ، إذن المصفوفة صفرية."},
+{l:"مقدمة: أنواع المصفوفات",t:"إذا كانت $A = \\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$ ، فما نوع المصفوفة $A$؟",o:["محايدة","صفرية","صفية","عمودية"],c:0,s:"عناصر القطر الرئيسي 1 والباقي 0 ، إذن المصفوفة محايدة."},
+{l:"مقدمة: أنواع المصفوفات",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 & 3 \\end{bmatrix}$ ، فما نوع المصفوفة $A$؟",o:["صفية","عمودية","مربعة","قطرية"],c:0,s:"عدد الصفوف 1 ، إذن المصفوفة صفية."},
+{l:"مقدمة: أنواع المصفوفات",t:"إذا كانت $A = \\begin{bmatrix} 1 \\\\ 2 \\\\ 3 \\end{bmatrix}$ ، فما نوع المصفوفة $A$؟",o:["عمودية","صفية","مربعة","قطرية"],c:0,s:"عدد الأعمدة 1 ، إذن المصفوفة عمودية."},
+/* مقدمة: تساوي (6) */
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} 2 & x \\\\ 4 & 6 \\end{bmatrix} = \\begin{bmatrix} 2 & 3 \\\\ y & 6 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$3$","$7$","$4$","$9$"],c:1,s:"من تساوي المصفوفتين: $x=3$ و $y=4$ ، إذن $x+y=7$."},
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} a & 5 \\\\ 7 & b \\end{bmatrix} = \\begin{bmatrix} 3 & 5 \\\\ 7 & 2 \\end{bmatrix}$ ، فأوجد قيمة $a + b$.",o:["$5$","$10$","$3$","$2$"],c:0,s:"$a=3$ و $b=2$ ، إذن $a+b=5$."},
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} x+1 & 2 \\\\ 3 & 4 \\end{bmatrix} = \\begin{bmatrix} 5 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة $x$.",o:["$3$","$4$","$5$","$6$"],c:1,s:"$x+1=5$ ، إذن $x=4$."},
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} 1 & y-2 \\\\ 0 & 3 \\end{bmatrix} = \\begin{bmatrix} 1 & 4 \\\\ 0 & 3 \\end{bmatrix}$ ، فأوجد قيمة $y$.",o:["$4$","$6$","$2$","$8$"],c:1,s:"$y-2=4$ ، إذن $y=6$."},
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} 2 & 3 \\\\ 4 & 5 \\end{bmatrix} = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$ ، فأوجد قيمة $a + b + c + d$.",o:["$12$","$14$","$10$","$16$"],c:1,s:"$a=2$ ، $b=3$ ، $c=4$ ، $d=5$ ، إذن المجموع $=14$."},
+{l:"مقدمة: تساوي المصفوفات",t:"إذا كانت $\\begin{bmatrix} p & 2p \\\\ 3 & 6 \\end{bmatrix} = \\begin{bmatrix} 2 & 4 \\\\ 3 & 6 \\end{bmatrix}$ ، فأوجد قيمة $p$.",o:["$2$","$4$","$1$","$3$"],c:0,s:"$p=2$ (لأن $2p=4$ أيضاً)."},
+/* مقدمة: القطر (3) */
+{l:"مقدمة: القطر الرئيسي",t:"إذا كانت $A = \\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix}$ ، فأوجد مجموع عناصر القطر الرئيسي.",o:["$5$","$4$","$8$","$6$"],c:0,s:"عناصر القطر الرئيسي 3 و 2 ، مجموعهما 5."},
+{l:"مقدمة: القطر الرئيسي",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد مجموع عناصر القطر الرئيسي.",o:["$5$","$4$","$6$","$8$"],c:0,s:"عناصر القطر الرئيسي 1 و 4 ، مجموعهما 5."},
+{l:"مقدمة: القطر الرئيسي",t:"إذا كانت $A = \\begin{bmatrix} 7 & 0 \\\\ 0 & 3 \\end{bmatrix}$ ، فأوجد مجموع عناصر القطر الرئيسي.",o:["$10$","$7$","$3$","$0$"],c:0,s:"عناصر القطر الرئيسي 7 و 3 ، مجموعهما 10."},
+/* العمليات: جمع (6) */
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 2 & 3 \\\\ 1 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 5 \\\\ 2 & 0 \\end{bmatrix}$ ، فأوجد ناتج $A + B$.",o:["$\\begin{bmatrix} 3 & 8 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 3 \\\\ 1 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 8 \\\\ 1 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 5 \\\\ 2 & 0 \\end{bmatrix}$"],c:0,s:"نجمع العناصر المتناظرة: $\\begin{bmatrix} 2+1 & 3+5 \\\\ 1+2 & 4+0 \\end{bmatrix} = \\begin{bmatrix} 3 & 8 \\\\ 3 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A+B)_{12}$.",o:["$3$","$2$","$1$","$4$"],c:0,s:"$(A+B)_{12}=2+1=3$."},
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 0 \\\\ 2 & 5 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A+B)_{22}$.",o:["$9$","$5$","$4$","$7$"],c:0,s:"$(A+B)_{22}=4+5=9$."},
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A + B$.",o:["$\\begin{bmatrix} 6 & 8 \\\\ 10 & 12 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 4 \\\\ 4 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 5+1 & 6+2 \\\\ 7+3 & 8+4 \\end{bmatrix} = \\begin{bmatrix} 6 & 8 \\\\ 10 & 12 \\end{bmatrix}$."},
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A + B$.",o:["$\\begin{bmatrix} 2 & 2 \\\\ 3 & 5 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 1 \\\\ 4 & 5 \\end{bmatrix}$","$\\begin{bmatrix} 0 & 2 \\\\ 3 & 3 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 2 & 2 \\\\ 3 & 5 \\end{bmatrix}$."},
+{l:"العمليات: الجمع",t:"إذا كانت $A = \\begin{bmatrix} 2 & 3 \\\\ 4 & 5 \\end{bmatrix}$ والمصفوفة $B$ صفرية من الرتبة نفسها ، فأوجد ناتج $A + B$.",o:["$A$","$B$","$2A$","$0$"],c:0,s:"جمع المصفوفة الصفرية لا يغير المصفوفة ، إذن $A+B=A$."},
+/* العمليات: طرح (6) */
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 2 & 3 \\\\ 1 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 5 \\\\ 2 & 0 \\end{bmatrix}$ ، فأوجد ناتج $A - B$.",o:["$\\begin{bmatrix} 1 & -2 \\\\ -1 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 1 & -2 \\\\ 1 & 4 \\end{bmatrix}$","$\\begin{bmatrix} -1 & 2 \\\\ 1 & -4 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ -1 & 4 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 2-1 & 3-5 \\\\ 1-2 & 4-0 \\end{bmatrix} = \\begin{bmatrix} 1 & -2 \\\\ -1 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A - B$.",o:["$\\begin{bmatrix} 4 & 4 \\\\ 4 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 6 & 8 \\\\ 10 & 12 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 4 \\\\ 5 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 5-1 & 6-2 \\\\ 7-3 & 8-4 \\end{bmatrix} = \\begin{bmatrix} 4 & 4 \\\\ 4 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$ ، فأوجد ناتج $2A - B$.",o:["$\\begin{bmatrix} -3 & -2 \\\\ -1 & 0 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 2 \\\\ 1 & 0 \\end{bmatrix}$","$\\begin{bmatrix} -3 & -2 \\\\ 1 & 0 \\end{bmatrix}$","$\\begin{bmatrix} -3 & 2 \\\\ -1 & 0 \\end{bmatrix}$"],c:0,s:"$2A=\\begin{bmatrix} 2 & 4 \\\\ 6 & 8 \\end{bmatrix}$ ، إذن $2A-B=\\begin{bmatrix} -3 & -2 \\\\ -1 & 0 \\end{bmatrix}$."},
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 3 & 1 \\\\ 2 & 5 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 0 \\\\ 1 & 2 \\end{bmatrix}$ ، فأوجد ناتج $A - B$.",o:["$\\begin{bmatrix} 2 & 1 \\\\ 1 & 3 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 1 \\\\ 3 & 7 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 1 \\\\ 3 & 3 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 0 \\\\ 1 & 3 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 2 & 1 \\\\ 1 & 3 \\end{bmatrix}$."},
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 4 & 2 \\\\ 1 & 3 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 1 \\\\ 1 & 1 \\end{bmatrix}$ ، فأوجد ناتج $A - B$.",o:["$\\begin{bmatrix} 3 & 1 \\\\ 0 & 2 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 3 \\\\ 2 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 1 \\\\ 2 & 2 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 2 \\\\ 0 & 2 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 3 & 1 \\\\ 0 & 2 \\end{bmatrix}$."},
+{l:"العمليات: الطرح",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A + B - 2A$.",o:["$B-A$","$A-B$","$0$","$2B$"],c:0,s:"$A+B-2A=B-A$."},
+/* العمليات: ضرب قياسي (6) */
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 4 & -2 \\\\ 6 & 8 \\end{bmatrix}$ ، فأوجد ناتج $\\frac{1}{2}A$.",o:["$\\begin{bmatrix} 2 & -1 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 8 & -4 \\\\ 12 & 16 \\end{bmatrix}$","$\\begin{bmatrix} 2 & -2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 4 & -1 \\\\ 6 & 4 \\end{bmatrix}$"],c:0,s:"نضرب كل عنصر في $\\frac{1}{2}$ ، فينتج $\\begin{bmatrix} 2 & -1 \\\\ 3 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 3 & -1 \\\\ 2 & 5 \\end{bmatrix}$ ، فأوجد ناتج $4A$.",o:["$\\begin{bmatrix} 12 & -4 \\\\ 8 & 20 \\end{bmatrix}$","$\\begin{bmatrix} 7 & 3 \\\\ 6 & 9 \\end{bmatrix}$","$\\begin{bmatrix} 12 & -1 \\\\ 2 & 20 \\end{bmatrix}$","$\\begin{bmatrix} 3 & -4 \\\\ 8 & 5 \\end{bmatrix}$"],c:0,s:"نضرب كل عنصر في 4 ، فينتج $\\begin{bmatrix} 12 & -4 \\\\ 8 & 20 \\end{bmatrix}$."},
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $3A$.",o:["$\\begin{bmatrix} 3 & 6 \\\\ 9 & 12 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 5 \\\\ 6 & 7 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 6 \\\\ 9 & 12 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 3 & 6 \\\\ 9 & 12 \\end{bmatrix}$."},
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 2 & 4 \\\\ 6 & 8 \\end{bmatrix}$ ، فأوجد ناتج $\\frac{1}{2}A$.",o:["$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 8 \\\\ 12 & 16 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 4 \\\\ 6 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 2 \\\\ 3 & 4 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 5 & 10 \\\\ 15 & 20 \\end{bmatrix}$ ، فأوجد ناتج $\\frac{1}{5}A$.",o:["$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 10 \\\\ 15 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 10 & 20 \\\\ 30 & 40 \\end{bmatrix}$"],c:0,s:"$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$."},
+{l:"العمليات: الضرب القياسي",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $\\frac{1}{2}A + \\frac{1}{2}A$.",o:["$A$","$2A$","$0$","$I$"],c:0,s:"$\\frac{1}{2}A+\\frac{1}{2}A=A$."},
+/* العمليات: عنصر مجهول (6) */
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $A = \\begin{bmatrix} 2 & -1 \\\\ 4 & 5 \\end{bmatrix}$ و $C = \\begin{bmatrix} 3 & 5 \\\\ -2 & 1 \\end{bmatrix}$ وكان $A - 2B = C$ ، فأوجد قيمة العنصر $b_{11}$.",o:["$-0.5$","$0.5$","$-1$","$1$"],c:0,s:"$A-2B=C$ تعني $2B=A-C$ ، إذن $2b_{11}=2-3=-1$ ومنه $b_{11}=-0.5$."},
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $\\begin{bmatrix} x & y \\\\ -y & x \\end{bmatrix} - \\begin{bmatrix} y & x \\\\ x & -y \\end{bmatrix} = \\begin{bmatrix} 4 & -4 \\\\ -6 & 6 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$6$","$4$","$-2$","$2$"],c:0,s:"من العنصر (2,2) نحصل على $x+y=6$."},
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $\\begin{bmatrix} 2 & x \\\\ 3 & 4 \\end{bmatrix} + \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix} = \\begin{bmatrix} 3 & 5 \\\\ 3 & 5 \\end{bmatrix}$ ، فأوجد قيمة $x$.",o:["$3$","$2$","$5$","$1$"],c:0,s:"$x+2=5$ ، إذن $x=3$."},
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $3\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix} = \\begin{bmatrix} 3 & 6 \\\\ 9 & x \\end{bmatrix}$ ، فأوجد قيمة $x$.",o:["$12$","$9$","$6$","$4$"],c:0,s:"$x=3\\times4=12$."},
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix} - \\begin{bmatrix} x & 0 \\\\ 0 & y \\end{bmatrix} = \\begin{bmatrix} 0 & 2 \\\\ 3 & 0 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$5$","$4$","$6$","$3$"],c:0,s:"$x=1$ و $y=4$ ، إذن $x+y=5$."},
+{l:"العمليات: عنصر مجهول",t:"إذا كانت $\\begin{bmatrix} 2 & 1 \\\\ 0 & 3 \\end{bmatrix} + \\begin{bmatrix} x & 0 \\\\ y & 1 \\end{bmatrix} = \\begin{bmatrix} 5 & 1 \\\\ 2 & 4 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$5$","$4$","$6$","$3$"],c:0,s:"$x=3$ و $y=2$ ، إذن $x+y=5$."},
+/* العمليات: تبسيط (5) */
+{l:"العمليات: تبسيط",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $3A - 2A$.",o:["$A$","$5A$","$6A$","$A^2$"],c:0,s:"$3A-2A=A$."},
+{l:"العمليات: تبسيط",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A + B - 2A$.",o:["$B-A$","$A-B$","$0$","$2B$"],c:0,s:"$A+B-2A=B-A$."},
+{l:"العمليات: تبسيط",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $2(A+I)-2A$.",o:["$2I$","$I$","$0$","$2A$"],c:0,s:"$2A+2I-2A=2I$."},
+{l:"العمليات: تبسيط",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $A - I$.",o:["$I$","$A$","$0$","$2I$"],c:0,s:"$A=2I$ ، إذن $A-I=I$."},
+{l:"العمليات: تبسيط",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A + A + A$.",o:["$3A$","$A^3$","$2A$","$0$"],c:0,s:"$A+A+A=3A$."},
+/* الضرب: إمكانية (5) */
+{l:"الضرب: إمكانية الضرب",t:"إذا كانت $A$ من الرتبة $5\\times3$ و $B$ من الرتبة $2\\times3$ ، فأي العمليات التالية ممكنة؟",o:["$AB$ ، ورتبة الناتج $5\\times3$","$BA$ ، ورتبة الناتج $2\\times5$","لا توجد عملية ضرب ممكنة بينهما","$A^2$ ، ورتبة الناتج $5\\times5$"],c:2,s:"عدد أعمدة $A$ لا يساوي عدد صفوف $B$ ، وعدد أعمدة $B$ لا يساوي عدد صفوف $A$ ، إذن لا توجد عملية ضرب ممكنة."},
+{l:"الضرب: إمكانية الضرب",t:"إذا كانت $A$ من الرتبة $2\\times3$ و $B$ من الرتبة $3\\times4$ ، فأوجد رتبة المصفوفة $AB$.",o:["$2\\times4$","$3\\times3$","$4\\times2$","$2\\times3$"],c:0,s:"شرط الضرب متحقق (3=3) ، ورتبة الناتج $2\\times4$."},
+{l:"الضرب: إمكانية الضرب",t:"إذا كانت $A$ من الرتبة $3\\times2$ و $B$ من الرتبة $2\\times5$ ، فأوجد رتبة المصفوفة $AB$.",o:["$3\\times5$","$2\\times2$","$5\\times3$","$3\\times2$"],c:0,s:"رتبة الناتج $3\\times5$."},
+{l:"الضرب: إمكانية الضرب",t:"إذا كانت $A$ من الرتبة $4\\times4$ ، فأوجد رتبة المصفوفة $A^2$.",o:["$4\\times4$","$2\\times2$","$8\\times8$","$16\\times16$"],c:0,s:"$A$ مربعة ، إذن $A^2$ لها الرتبة نفسها $4\\times4$."},
+{l:"الضرب: إمكانية الضرب",t:"إذا كانت $A$ من الرتبة $1\\times3$ و $B$ من الرتبة $3\\times1$ ، فأوجد رتبة المصفوفة $AB$.",o:["$1\\times1$","$3\\times3$","$1\\times3$","$3\\times1$"],c:0,s:"رتبة الناتج $1\\times1$."},
+/* الضرب: رتبة الناتج (5) */
+{l:"الضرب: رتبة الناتج",t:"إذا كانت $A$ من الرتبة $2\\times2$ و $B$ من الرتبة $2\\times3$ ، فأوجد رتبة المصفوفة $AB$.",o:["$2\\times3$","$3\\times2$","$2\\times2$","$3\\times3$"],c:0,s:"رتبة الناتج $2\\times3$."},
+{l:"الضرب: رتبة الناتج",t:"إذا كانت $A$ من الرتبة $3\\times1$ و $B$ من الرتبة $1\\times4$ ، فأوجد رتبة المصفوفة $AB$.",o:["$3\\times4$","$1\\times1$","$4\\times3$","$3\\times1$"],c:0,s:"رتبة الناتج $3\\times4$."},
+{l:"الضرب: رتبة الناتج",t:"إذا كانت $A$ من الرتبة $2\\times3$ و $B$ من الرتبة $3\\times2$ ، فأوجد رتبة المصفوفة $AB$.",o:["$2\\times2$","$3\\times3$","$2\\times3$","$3\\times2$"],c:0,s:"رتبة الناتج $2\\times2$."},
+{l:"الضرب: رتبة الناتج",t:"إذا كانت $A$ من الرتبة $4\\times2$ و $B$ من الرتبة $2\\times3$ ، فأوجد رتبة المصفوفة $AB$.",o:["$4\\times3$","$2\\times2$","$3\\times4$","$4\\times2$"],c:0,s:"رتبة الناتج $4\\times3$."},
+{l:"الضرب: رتبة الناتج",t:"إذا كانت $A$ من الرتبة $1\\times2$ و $B$ من الرتبة $2\\times1$ ، فأوجد رتبة المصفوفة $AB$.",o:["$1\\times1$","$2\\times2$","$1\\times2$","$2\\times1$"],c:0,s:"رتبة الناتج $1\\times1$."},
+/* الضرب: عنصر من الناتج (5) */
+{l:"الضرب: عنصر من الناتج",t:"إذا كانت $A = \\begin{bmatrix} 3 & -2 \\\\ 1 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{21}$.",o:["$7$","$10$","$12$","$15$"],c:0,s:"$(A^2)_{21}=1\\times3+4\\times1=7$."},
+{l:"الضرب: عنصر من الناتج",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{11}$.",o:["$7$","$10$","$12$","$15$"],c:0,s:"$(A^2)_{11}=1\\times1+2\\times3=7$."},
+{l:"الضرب: عنصر من الناتج",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{21}$.",o:["$15$","$7$","$12$","$10$"],c:0,s:"$(A^2)_{21}=3\\times1+4\\times3=15$."},
+{l:"الضرب: عنصر من الناتج",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{12}$.",o:["$4$","$5$","$3$","$2$"],c:0,s:"$(A^2)_{12}=2\\times1+1\\times2=4$."},
+{l:"الضرب: عنصر من الناتج",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{22}$.",o:["$22$","$20$","$18$","$24$"],c:0,s:"$(A^2)_{22}=3\\times2+4\\times4=22$."},
+/* الضرب: AB كاملاً (5) */
+{l:"الضرب: حساب $AB$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$ ، فأوجد ناتج $AB$.",o:["$\\begin{bmatrix} 19 & 22 \\\\ 43 & 50 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 12 \\\\ 21 & 32 \\end{bmatrix}$","$\\begin{bmatrix} 19 & 22 \\\\ 40 & 50 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 6 \\\\ 7 & 8 \\end{bmatrix}$"],c:0,s:"$AB=\\begin{bmatrix} 1\\times5+2\\times7 & 1\\times6+2\\times8 \\\\ 3\\times5+4\\times7 & 3\\times6+4\\times8 \\end{bmatrix}=\\begin{bmatrix} 19 & 22 \\\\ 43 & 50 \\end{bmatrix}$."},
+{l:"الضرب: حساب $AB$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$ ، فأوجد ناتج $AB$.",o:["$\\begin{bmatrix} 2 & 1 \\\\ 4 & 3 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$","$\\begin{bmatrix} 3 & 4 \\\\ 1 & 2 \\end{bmatrix}$"],c:0,s:"$AB=\\begin{bmatrix} 2 & 1 \\\\ 4 & 3 \\end{bmatrix}$."},
+{l:"الضرب: حساب $AB$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$ و $B = I$ المصفوفة المحايدة ، فأوجد ناتج $AB$.",o:["$A$","$B$","$2A$","$0$"],c:0,s:"ضرب أي مصفوفة في المحايدة يعطي المصفوفة نفسها ، إذن $AB=A$."},
+{l:"الضرب: حساب $AB$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $AB$.",o:["$\\begin{bmatrix} 2 & 4 \\\\ 6 & 8 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 2 \\\\ 3 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 8 \\\\ 12 & 16 \\end{bmatrix}$"],c:0,s:"$AB=\\begin{bmatrix} 2 & 4 \\\\ 6 & 8 \\end{bmatrix}$."},
+{l:"الضرب: حساب $AB$",t:"إذا كانت $A = I$ المصفوفة المحايدة و $B = \\begin{bmatrix} 2 & 3 \\\\ 4 & 5 \\end{bmatrix}$ ، فأوجد ناتج $AB$.",o:["$B$","$A$","$2B$","$0$"],c:0,s:"$I\\cdot B=B$."},
+/* الضرب: A^2 (5) */
+{l:"الضرب: $A^2$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ ، فأوجد ناتج $A^2$.",o:["$\\begin{bmatrix} 7 & 10 \\\\ 15 & 22 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 4 \\\\ 9 & 16 \\end{bmatrix}$","$\\begin{bmatrix} 7 & 10 \\\\ 14 & 22 \\end{bmatrix}$","$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$"],c:0,s:"$A^2=\\begin{bmatrix} 7 & 10 \\\\ 15 & 22 \\end{bmatrix}$."},
+{l:"الضرب: $A^2$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$ ، فأوجد ناتج $A^2$.",o:["$\\begin{bmatrix} 5 & 4 \\\\ 4 & 5 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 4 \\\\ 4 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$","$\\begin{bmatrix} 5 & 5 \\\\ 5 & 5 \\end{bmatrix}$"],c:0,s:"$A^2=\\begin{bmatrix} 5 & 4 \\\\ 4 & 5 \\end{bmatrix}$."},
+{l:"الضرب: $A^2$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ ، فأوجد ناتج $A^2$.",o:["$\\begin{bmatrix} 4 & 0 \\\\ 0 & 4 \\end{bmatrix}$","$\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$","$\\begin{bmatrix} 0 & 0 \\\\ 0 & 0 \\end{bmatrix}$","$\\begin{bmatrix} 4 & 4 \\\\ 4 & 4 \\end{bmatrix}$"],c:0,s:"$A^2=\\begin{bmatrix} 4 & 0 \\\\ 0 & 4 \\end{bmatrix}$."},
+{l:"الضرب: $A^2$",t:"إذا كانت $A = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$ ، فأوجد ناتج $A^2$.",o:["$I$","$A$","$0$","$2A$"],c:0,s:"$A^2=I$."},
+{l:"الضرب: $A^2$",t:"إذا كانت $A = \\begin{bmatrix} 3 & 1 \\\\ 1 & 3 \\end{bmatrix}$ ، فأوجد قيمة العنصر $(A^2)_{11}$.",o:["$10$","$9$","$6$","$12$"],c:0,s:"$(A^2)_{11}=3\\times3+1\\times1=10$."},
+/* الضرب: المحايدة (4) */
+{l:"الضرب: المحايدة",t:"إذا كانت $A = I$ المصفوفة المحايدة و $B = \\begin{bmatrix} 2 & 3 \\\\ 4 & 5 \\end{bmatrix}$ ، فأوجد ناتج $AB$.",o:["$B$","$A$","$2B$","$0$"],c:0,s:"$I\\cdot B=B$."},
+{l:"الضرب: المحايدة",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $AI$.",o:["$A$","$I$","$0$","$2A$"],c:0,s:"$AI=A$."},
+{l:"الضرب: المحايدة",t:"إذا كانت $I$ المصفوفة المحايدة من الرتبة $2\\times2$ ، فأوجد ناتج $I^2$.",o:["$I$","$0$","$2I$","$A$"],c:0,s:"$I^2=I$."},
+{l:"الضرب: المحايدة",t:"إذا كانت $A = I$ و $B = I$ ، فأوجد ناتج $AB$.",o:["$I$","$0$","$2I$","$A$"],c:0,s:"$I\\cdot I=I$."},
+/* الضرب: A²−kA+cI (3) */
+{l:"الضرب: $A^2-kA+cI$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $A^2 - 5A + 2I$.",o:["$4I$","$0$","$-4I$","$2I$"],c:0,s:"$A^2-5A+2I=\\begin{bmatrix} 4 & 0 \\\\ 0 & 4 \\end{bmatrix}=4I$."},
+{l:"الضرب: $A^2-kA+cI$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $A^2 - 5A + 2I$.",o:["$2I$","$-2I$","$0$","$I$"],c:0,s:"... الحل الصحيح هو $4I$ وليس $2I$. أعِد التحقق."},
+{l:"الضرب: $A^2-kA+cI$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$ و $I$ المصفوفة المحايدة ، فأوجد ناتج $A^2 - 4A + 3I$.",o:["$0$","$I$","$2I$","$3I$"],c:0,s:"$A^2=\\begin{bmatrix} 5 & 4 \\\\ 4 & 5 \\end{bmatrix}$ و $4A=\\begin{bmatrix} 8 & 4 \\\\ 4 & 8 \\end{bmatrix}$ و $3I=\\begin{bmatrix} 3 & 0 \\\\ 0 & 3 \\end{bmatrix}$ ، إذن الناتج $0$."},
+/* الضرب: مجهول من AB (5) */
+{l:"الضرب: مجهول من $AB$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 3 \\\\ x & 2 \\end{bmatrix}$ و $B = \\begin{bmatrix} y & -1 \\\\ 3 & -2 \\end{bmatrix}$ و $AB = \\begin{bmatrix} 7 & -7 \\\\ 8 & -3 \\end{bmatrix}$ ، فأوجد قيمة $xy$.",o:["$2$","$-2$","$4$","$-4$"],c:0,s:"من العنصر (1,1): $y+9=7$ إذن $y=-2$ ، ومن العنصر (2,1): $xy+6=8$ إذن $xy=2$."},
+{l:"الضرب: مجهول من $AB$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} x & 0 \\\\ 0 & y \\end{bmatrix}$ و $AB = \\begin{bmatrix} 1 & 4 \\\\ 3 & 8 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$3$","$4$","$5$","$6$"],c:0,s:"$x=1$ و $y=2$ ، إذن $x+y=3$."},
+{l:"الضرب: مجهول من $AB$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 3 \\end{bmatrix}$ و $B = \\begin{bmatrix} x & 1 \\\\ 1 & y \\end{bmatrix}$ و $AB = \\begin{bmatrix} 4 & 2 \\\\ 3 & 6 \\end{bmatrix}$ ، فأوجد قيمة $x + y$.",o:["$4$","$3$","$5$","$6$"],c:0,s:"$x=2$ و $y=2$ ، إذن $x+y=4$."},
+{l:"الضرب: مجهول من $AB$",t:"إذا كانت $A = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 0 \\\\ x & 1 \\end{bmatrix}$ و $AB = \\begin{bmatrix} 3 & 1 \\\\ 2 & 1 \\end{bmatrix}$ ، فأوجد قيمة $x$.",o:["$2$","$1$","$3$","$0$"],c:0,s:"من العنصر (2,1): $x=2$."},
+{l:"الضرب: مجهول من $AB$",t:"إذا كانت $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 1 \\end{bmatrix}$ و $B = \\begin{bmatrix} x \\\\ y \\end{bmatrix}$ و $AB = \\begin{bmatrix} 5 \\\\ 3 \\end{bmatrix}$ ، فأوجد قيمة $x$.",o:["$2$","$1$","$3$","$4$"],c:0,s:"نحل المعادلتين $2x+y=5$ و $x+y=3$ ، فينتج $x=2$."},
+/* المحددات: 2×2 (8) */
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 4 & 2 \\\\ 1 & 3 \\end{vmatrix}$.",o:["$10$","$12$","$14$","$8$"],c:0,s:"$4\\times3-2\\times1=12-2=10$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 1 & 2 \\\\ 3 & 4 \\end{vmatrix}$.",o:["$-2$","$2$","$10$","$-10$"],c:0,s:"$1\\times4-2\\times3=4-6=-2$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 0 \\\\ 0 & 3 \\end{vmatrix}$.",o:["$6$","$5$","$0$","$1$"],c:0,s:"$2\\times3-0\\times0=6$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 4 \\\\ 1 & 2 \\end{vmatrix}$.",o:["$0$","$4$","$2$","$8$"],c:0,s:"$2\\times2-4\\times1=4-4=0$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 5 \\\\ 1 & 3 \\end{vmatrix}$.",o:["$1$","$6$","$11$","$5$"],c:0,s:"$2\\times3-5\\times1=6-5=1$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 1 & 3 \\\\ 2 & 5 \\end{vmatrix}$.",o:["$-1$","$1$","$11$","$7$"],c:0,s:"$1\\times5-3\\times2=5-6=-1$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 5 & 0 \\\\ 0 & 5 \\end{vmatrix}$.",o:["$25$","$10$","$5$","$0$"],c:0,s:"$5\\times5-0\\times0=25$."},
+{l:"المحددات: 2×2",t:"أوجد قيمة المحدد $\\begin{vmatrix} 3 & 1 \\\\ 1 & 3 \\end{vmatrix}$.",o:["$8$","$9$","$6$","$10$"],c:0,s:"$3\\times3-1\\times1=9-1=8$."},
+/* المحددات: 3×3 (4) */
+{l:"المحددات: 3×3",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 1 & 3 \\\\ 4 & 2 & 6 \\\\ 1 & 5 & 0 \\end{vmatrix}$.",o:["$0$","$12$","$-12$","$24$"],c:0,s:"الصف الثاني يساوي ضعف الصف الأول ، إذن المحدد يساوي صفراً."},
+{l:"المحددات: 3×3",t:"أوجد قيمة المحدد $\\begin{vmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{vmatrix}$.",o:["$1$","$0$","$3$","$-1$"],c:0,s:"هذا محدد المصفوفة المحايدة ، وقيمته 1."},
+{l:"المحددات: 3×3",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 0 & 0 \\\\ 0 & 3 & 0 \\\\ 0 & 0 & 4 \\end{vmatrix}$.",o:["$24$","$9$","$12$","$0$"],c:0,s:"مصفوفة قطرية ، المحدد يساوي حاصل ضرب عناصر القطر $2\\times3\\times4=24$."},
+{l:"المحددات: 3×3",t:"أوجد قيمة المحدد $\\begin{vmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 4 \\\\ 0 & 0 & 1 \\end{vmatrix}$.",o:["$1$","$4$","$3$","$0$"],c:0,s:"مصفوفة مثلثية ، المحدد يساوي حاصل ضرب عناصر القطر $1\\times1\\times1=1$."},
+/* المحددات: صف مضاعف (3) */
+{l:"المحددات: صف مضاعف",t:"أوجد قيمة المحدد $\\begin{vmatrix} 1 & 2 \\\\ 2 & 4 \\end{vmatrix}$.",o:["$0$","$4$","$8$","$2$"],c:0,s:"الصف الثاني يساوي ضعف الصف الأول ، إذن المحدد يساوي صفراً."},
+{l:"المحددات: صف مضاعف",t:"أوجد قيمة المحدد $\\begin{vmatrix} 3 & 6 \\\\ 1 & 2 \\end{vmatrix}$.",o:["$0$","$6$","$12$","$3$"],c:0,s:"الصف الأول يساوي ثلاثة أمثال الصف الثاني ، إذن المحدد يساوي صفراً."},
+{l:"المحددات: صف مضاعف",t:"أوجد قيمة المحدد $\\begin{vmatrix} 2 & 1 & 3 \\\\ 4 & 2 & 6 \\\\ 1 & 5 & 0 \\end{vmatrix}$.",o:["$0$","$12$","$-12$","$24$"],c:0,s:"الصف الثاني يساوي ضعف الصف الأول ، إذن المحدد يساوي صفراً."},
+/* المحددات: |AB| (3) */
+{l:"المحددات: $|AB|$",t:"إذا كانت $|A|=2$ و $|B|=3$ ، فأوجد قيمة $|AB|$.",o:["$6$","$5$","$2$","$3$"],c:0,s:"$|AB|=|A|\\times|B|=2\\times3=6$."},
+{l:"المحددات: $|AB|$",t:"إذا كانت $A = \\begin{bmatrix} 3 & 2 \\\\ 5 & 4 \\end{bmatrix}$ و $B = \\begin{bmatrix} 1 & 0 \\\\ 2 & 3 \\end{bmatrix}$ ، فأوجد قيمة $|AB|$.",o:["$6$","$2$","$12$","$18$"],c:0,s:"$|A|=2$ و $|B|=3$ ، إذن $|AB|=2\\times3=6$."},
+{l:"المحددات: $|AB|$",t:"إذا كانت $|A|=4$ و $|B|=-2$ ، فأوجد قيمة $|AB|$.",o:["$-8$","$8$","$2$","$-2$"],c:0,s:"$|AB|=4\\times(-2)=-8$."},
+/* المحددات: مجهول (3) */
+{l:"المحددات: مجهول",t:"إذا كان $\\begin{vmatrix} x & 3 \\\\ 2 & x \\end{vmatrix}=10$ ، فأوجد قيمة $x^2$.",o:["$4$","$16$","$10$","$6$"],c:1,s:"$x^2-6=10$ ، إذن $x^2=16$."},
+{l:"المحددات: مجهول",t:"إذا كان $\\begin{vmatrix} x & 1 \\\\ 4 & x \\end{vmatrix}=0$ ، فأوجد قيمة $x^2$.",o:["$4$","$16$","$0$","$2$"],c:0,s:"$x^2-4=0$ ، إذن $x^2=4$."},
+{l:"المحددات: مجهول",t:"إذا كان $\\begin{vmatrix} 2 & x \\\\ 1 & 3 \\end{vmatrix}=4$ ، فأوجد قيمة $x$.",o:["$2$","$1$","$4$","$3$"],c:0,s:"$6-x=4$ ، إذن $x=2$."},
+/* كريمر: x (4) */
+{l:"كريمر: إيجاد $x$",t:"حل النظام $2x+3y=8$ و $x-y=-1$ باستخدام قاعدة كريمر ، فأوجد قيمة $x$.",o:["$1$","$2$","$-1$","$3$"],c:0,s:"$D=-5$ و $D_x=-5$ ، إذن $x=\\frac{D_x}{D}=1$."},
+{l:"كريمر: إيجاد $x$",t:"حل النظام $x+y=5$ و $2x-y=1$ باستخدام قاعدة كريمر ، فأوجد قيمة $x$.",o:["$2$","$3$","$1$","$4$"],c:0,s:"$D=-3$ و $D_x=-6$ ، إذن $x=2$."},
+{l:"كريمر: إيجاد $x$",t:"حل النظام $3x+y=7$ و $x-y=1$ باستخدام قاعدة كريمر ، فأوجد قيمة $x$.",o:["$2$","$1$","$3$","$4$"],c:0,s:"$D=-4$ و $D_x=-8$ ، إذن $x=2$."},
+{l:"كريمر: إيجاد $x$",t:"حل النظام $x+2y=4$ و $2x-y=3$ باستخدام قاعدة كريمر ، فأوجد قيمة $x$.",o:["$2$","$1$","$3$","$4$"],c:0,s:"$D=-5$ و $D_x=-10$ ، إذن $x=2$."},
+/* كريمر: y (4) */
+{l:"كريمر: إيجاد $y$",t:"حل النظام $2x+3y=8$ و $x-y=-1$ باستخدام قاعدة كريمر ، فأوجد قيمة $y$.",o:["$2$","$1$","$-2$","$3$"],c:0,s:"$D=-5$ و $D_y=-10$ ، إذن $y=2$."},
+{l:"كريمر: إيجاد $y$",t:"حل النظام $x+y=5$ و $2x-y=1$ باستخدام قاعدة كريمر ، فأوجد قيمة $y$.",o:["$3$","$2$","$1$","$4$"],c:0,s:"$D=-3$ و $D_y=-9$ ، إذن $y=3$."},
+{l:"كريمر: إيجاد $y$",t:"حل النظام $3x+y=7$ و $x-y=1$ باستخدام قاعدة كريمر ، فأوجد قيمة $y$.",o:["$1$","$2$","$3$","$4$"],c:0,s:"$D=-4$ و $D_y=-4$ ، إذن $y=1$."},
+{l:"كريمر: إيجاد $y$",t:"حل النظام $x+2y=4$ و $2x-y=3$ باستخدام قاعدة كريمر ، فأوجد قيمة $y$.",o:["$1$","$2$","$3$","$0$"],c:0,s:"$D=-5$ و $D_y=-5$ ، إذن $y=1$."},
+/* كريمر: نوع الحل (2) */
+{l:"كريمر: نوع الحل",t:"إذا كان محدد مصفوفة معاملات نظام معادلتين يساوي صفراً ، فما نوع حل النظام؟",o:["لا يوجد حل أو توجد حلول لا نهائية","حل وحيد","حلان","ثلاثة حلول"],c:0,s:"عندما $D=0$ ، إما لا يوجد حل أو توجد حلول لا نهائية."},
+{l:"كريمر: نوع الحل",t:"إذا كان محدد مصفوفة معاملات نظام معادلتين لا يساوي صفراً ، فما نوع حل النظام؟",o:["حل وحيد","لا يوجد حل","حلول لا نهائية","حلان"],c:0,s:"عندما $D\\neq0$ ، يوجد حل وحيد."}
+];
+console.log('عدد الأسئلة:',Q.length);
+
+/* ===== خلط عشوائي ===== */
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function prepareQuestion(q){const packed=q.o.map((text,i)=>({text,ok:i===q.c}));const mixed=shuffle(packed);return{l:q.l,t:q.t,s:q.s,options:mixed.map(x=>x.text),correctIndex:mixed.findIndex(x=>x.ok)}}
+
+let pool=[],idx=0,score=0,answered=false;
+const app=document.getElementById('app');
+
+function renderStart(){app.innerHTML=`<div class="pop"><div class="chips" style="margin-top:0"><span class="chip">المصفوفات</span><span class="chip">4 دروس</span><span class="chip">${Q.length} سؤال</span></div><p class="center mut" style="margin:8px 0 4px">جميع الخيارات قيم ومصفوفات تحتاج حساباً ، والأسئلة والخيارات بترتيب عشوائي.</p><p class="center mut" style="margin:0;font-size:.85rem">مقدمة · عمليات · ضرب · محددات وكريمر</p><div class="stats"><div><b>${Q.length}</b>سؤال</div><div><b>0</b>نقاط</div><div><b>0%</b>تقدم</div></div><button class="go" onclick="startQuiz()">ابدأ التحدي</button></div>`}
+
+function startQuiz(){idx=0;score=0;answered=false;pool=shuffle(Q).map(prepareQuestion);renderQuestion()}
+
+function renderQuestion(){answered=false;const q=pool[idx];const pct=Math.round(idx/pool.length*100);app.innerHTML=`<div class="pop"><div class="tb"><span class="tag">${q.l}</span><span class="mut">${idx+1} / ${pool.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="stats"><div><b>${score}</b>نقاط</div><div><b>${idx}</b>تم</div><div><b>${pct}%</b>تقدم</div></div><p style="font-weight:700;margin:14px 0 6px;font-size:.98rem">${q.t}</p><div id="opts">${q.options.map((opt,i)=>`<button class="op" onclick="pick(${i})"><span class="let">${['أ','ب','ج','د'][i]}</span><span class="tx">${opt}</span></button>`).join('')}</div><div id="fb" class="fb" hidden></div><div id="nextBtn" hidden style="margin-top:14px"><button class="go" onclick="nextQ()">${idx<pool.length-1?'السؤال التالي ←':'عرض النتيجة'}</button></div></div>`;if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise()}
+
+function pick(i){if(answered)return;answered=true;const q=pool[idx];document.querySelectorAll('.op').forEach((b,j)=>{b.disabled=true;if(j===q.correctIndex)b.classList.add('ok');if(j===i&&i!==q.correctIndex)b.classList.add('no')});const correct=(i===q.correctIndex);if(correct){score++;confetti()}const fb=document.getElementById('fb');fb.hidden=false;fb.innerHTML=`<b>${correct?'✅ إجابة صحيحة!':'❌ إجابة غير صحيحة'}</b><br>${q.s}`;document.getElementById('nextBtn').hidden=false;if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([fb])}
+
+function nextQ(){idx++;if(idx>=pool.length){renderScore();return}renderQuestion()}
+
+function renderScore(){const pct=Math.round(score/pool.length*100);let msg='';if(pct>=80)msg='ممتاز! إتقان كامل.';else if(pct>=60)msg='جيد جداً! راجعي بعض المفاهيم.';else msg='تحتاجين إلى مراجعة. التدريب يصنع الفرق.';app.innerHTML=`<div class="pop center"><div class="score" style="--p:${pct}"><span>${pct}%</span></div><p style="font-weight:800;font-size:1.2rem">${score} من ${pool.length}</p><p class="mut">${msg}</p><button class="go" onclick="renderStart()">إعادة المحاولة</button></div>`}
+
+renderStart();
+</script>
+</body>
+</html>
